@@ -1,5 +1,5 @@
 'use strict';
-/* جوال اللاعب في سهرة */
+/* جوال اللاعب في لمّة */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -7,7 +7,7 @@
   const app = $('#app'), HD = $('#hd'), MN = $('#mn'), HB = $('#hb'), TBW = $('#tbar'), TB = $('#tbar i'), NET = $('#net'), PZ = $('#pz'), TOAST = $('#toast');
   const PAL = ['#121019', '#FF5C47', '#4D8DFF', '#19C5A8', '#FFD23F', '#8B5A2B', '#FFFFFF'];
   const SZ = [0.006, 0.014, 0.032];
-  const WORD = `<div class="word">سهرة <span class="dots4"><i style="background:#FFD23F"></i><i style="background:#FF7AB6"></i><i style="background:#19C5A8"></i><i style="background:#4D8DFF"></i></span></div>`;
+  const WORD = `<div class="word">لمّة <span class="dots4"><i style="background:#FFD23F"></i><i style="background:#FF7AB6"></i><i style="background:#19C5A8"></i><i style="background:#4D8DFF"></i></span></div>`;
 
   const qs = new URLSearchParams(location.search);
   const digits = s => String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '');
@@ -424,7 +424,7 @@
   function showCode(msg) {
     HD.innerHTML = WORD; HB.hidden = true;
     local('code', () => {
-      MN.innerHTML = `<div class="pg center"><h1 class="logo">سهرة</h1><p>${esc(msg || 'اكتب الرمز اللي يطلع على الشاشة')}</p>
+      MN.innerHTML = `<div class="pg center"><h1 class="logo">لمّة</h1><p>${esc(msg || 'اكتب الرمز اللي يطلع على الشاشة')}</p>
         <input class="in code-in" id="cd" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" value="${esc(room)}">
         <button class="big" id="go">ادخل</button></div>`;
       const go = () => {

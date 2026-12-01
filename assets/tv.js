@@ -1,5 +1,5 @@
 'use strict';
-/* شاشة سهرة: هي اللي تدير اللعب وترسل لكل جوال شاشته */
+/* شاشة لمّة: هي اللي تدير اللعب وترسل لكل جوال شاشته */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -405,7 +405,7 @@
       const fooled = Object.values(R.pk || {}).filter(i => R.opts[i] && R.opts[i].by.includes(pid)).length;
       let line = 'ما اخترت';
       if (o && o.truth) line = 'لقيت الصح!';
-      else if (o && o.dec) line = 'انخدعت بكذبة سهرة 😅';
+      else if (o && o.dec) line = 'انخدعت بكذبة اللعبة 😅';
       else if (o) line = 'انخدعت بكذبة ' + o.by.map(a => (S.players[a] || {}).name).join(' و ');
       const sub = (fooled ? `كذبتك ضحكت على ${fooled}` + ' · ' : '') + 'الصح: ' + R.t;
       return { line, ok: o && o.truth ? 1 : 0, sub };
@@ -425,7 +425,7 @@
       const many = opts.length > 4;
       const body = opts.map((o, i) => {
         const pickers = Object.entries(R.pk || {}).filter(([, x]) => x === i).map(([v]) => S.players[v]).filter(Boolean);
-        const by = o.truth ? 'الصح ✓' : o.dec ? 'كذبة سهرة' : 'كذبة ' + o.by.map(a => esc((S.players[a] || {}).name || '')).join(' و ');
+        const by = o.truth ? 'الصح ✓' : o.dec ? 'كذبة اللعبة' : 'كذبة ' + o.by.map(a => esc((S.players[a] || {}).name || '')).join(' و ');
         return optH(i, o.t, {
           plain: !o.truth, key: i + 1, many, cls: (o.truth ? 'truth yes' : pickers.length ? '' : 'no'),
           extra: `<span class="by">${by}</span><span class="cnt">${pickers.map(p => avH(p)).join('')}</span>`,
@@ -958,7 +958,7 @@
     const steps = inGame ? `<span class="rno">الجولة <bdi>${S.ri + 1}</bdi> <span class="of">من <bdi>${S.plan.length}</bdi></span></span>
       <span class="steps">${S.plan.map((t, i) => `<i class="${i < S.ri ? 'done' : i === S.ri ? 'now' : ''}"></i>`).join('')}</span>` : '';
     const room = S.room && netOk ? `<span class="chip">الرمز <b><bdi>${S.room}</bdi></b></span>` : `<span class="chip warn"><i class="dot"></i> قاعد أجهّز الغرفة…</span>`;
-    TOP.innerHTML = `<div class="word">سهرة <span class="dots4"><i style="background:#FFD23F"></i><i style="background:#FF7AB6"></i><i style="background:#19C5A8"></i><i style="background:#4D8DFF"></i></span></div>
+    TOP.innerHTML = `<div class="word">لمّة <span class="dots4"><i style="background:#FFD23F"></i><i style="background:#FF7AB6"></i><i style="background:#19C5A8"></i><i style="background:#4D8DFF"></i></span></div>
       <div class="mid">${steps}</div>
       <div class="end">${S.paused ? '<span class="chip solid">موقّفة · اضغط P</span>' : ''}${S.phase !== 'lobby' ? `<span class="chip"><b>${online().length}</b> متصلين</span>` : ''}${room}</div>`;
   }
@@ -1018,10 +1018,10 @@
 
   function lobbyH() {
     const types = SH.ORDER.map(k => `<button class="ty ${S.cfg.types[k] ? '' : 'off'}" data-act="ty" data-k="${k}" style="--tc:${T[k].color};--ti:${T[k].ink}"><b>${T[k].name}</b><span>${T[k].short}</span></button>`).join('');
-    const lens = [[8, 'قصيرة'], [12, 'متوسطة'], [16, 'طويلة']].map(([n, t]) => `<button data-act="len" data-n="${n}" class="${S.cfg.len === n ? 'on' : ''}">${t}<small>${n} جولة</small></button>`).join('');
+    const lens = [[8, 'قصيرة'], [12, 'متوسطة'], [16, 'طويلة'], [24, 'طويلة جدًا'], [32, 'للصبح']].map(([n, t]) => `<button data-act="len" data-n="${n}" class="${S.cfg.len === n ? 'on' : ''}">${t}<small>${n} جولة</small></button>`).join('');
     const ready = S.room && netOk;
     return `<div class="lobby in"><div class="main">
-      <h1 class="hero-t">سهرة<span class="blk">${['#FFD23F', '#FF7AB6', '#19C5A8', '#4D8DFF', '#FF9A2E', '#B5E655', '#FF5C47', '#C59BFF'].map(c => `<i style="background:${c}"></i>`).join('')}</span></h1>
+      <h1 class="hero-t">لمّة<span class="blk">${['#FFD23F', '#FF7AB6', '#19C5A8', '#4D8DFF', '#FF9A2E', '#B5E655', '#FF5C47', '#C59BFF'].map(c => `<i style="background:${c}"></i>`).join('')}</span></h1>
       <p class="lead">سبع ألعاب في سهرة وحدة. كل جولة لعبة مختلفة، والكل يلعب من جواله.</p>
       <p class="lbl">الألعاب · اضغط على لعبة عشان تقفلها</p>
       <div class="types">${types}<div class="ty more"><b>بالترتيب العشوائي</b><span>ما تتكرر لعبة ورا بعض</span></div></div>
