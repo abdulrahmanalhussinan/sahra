@@ -37,17 +37,32 @@
   const times = n => n === 1 ? 'مرة وحدة' : n === 2 ? 'مرتين' : n <= 10 ? n + ' مرات' : n + ' مرة';
 
   /* ───── الحالة ───── */
-  const KEY = 'sh_tv_v1', UKEY = 'sh_used_v1';
+  /* الغرفة واللاعبين ينحفظون في هالتبويب بس (sessionStorage): تحديث الصفحة يكمّل نفس اللعبة،
+     وفتح اللعبة من جديد يبدأ فاضي برمز جديد. اختيار الألعاب والطول يبقى محفوظ. */
+  const KEY = 'sh_tv_v2', CKEY = 'sh_cfg_v1', UKEY = 'sh_used_v1';
+  const SS = {
+    get(k, d) { try { const v = sessionStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { } },
+  };
+  SH.LS.del('sh_tv_v1');
   const newSt = () => ({ quiz: 0, fooled: 0, drawn: 0, same: 0, guess: 0, star: 0, rx: [] });
+  function loadCfg() {
+    const d = { types: Object.fromEntries(SH.ORDER.map(t => [t, true])), len: 12 };
+    const c = SH.LS.get(CKEY, null);
+    if (!c || typeof c !== 'object' || !c.types || !c.len) return d;
+    const types = { ...d.types, ...c.types };
+    if (!SH.ORDER.some(t => types[t])) return d;
+    return { types, len: +c.len || 12 };
+  }
   function fresh(k) {
     return {
       room: k ? k.room : null, token: k ? k.token : SH.uid(12),
       players: k ? k.players : {}, order: k ? k.order : [],
-      cfg: k ? k.cfg : { types: Object.fromEntries(SH.ORDER.map(t => [t, true])), len: 12 },
+      cfg: k ? k.cfg : loadCfg(),
       phase: 'lobby', plan: [], ri: -1, R: null, until: 0, paused: false, left: 0, drawn: {},
     };
   }
-  let S = SH.LS.get(KEY, null);
+  let S = SS.get(KEY, null);
   if (!S || typeof S !== 'object' || !S.players || !S.cfg || !S.token) S = fresh();
   Object.values(S.players).forEach(p => { p.online = false; p.st = p.st || newSt(); });
   if (S.R && S.R.type === 'draw') S.R.strokes = [];
@@ -60,7 +75,8 @@
     saveT = setTimeout(() => {
       const c = { ...S };
       if (c.R && c.R.strokes) c.R = { ...c.R, strokes: [] };
-      SH.LS.set(KEY, c);
+      SS.set(KEY, c);
+      SH.LS.set(CKEY, S.cfg);
     }, 250);
   }
 
@@ -865,6 +881,22 @@
     stage.classList.remove('paused');
     save(); render(); pushAll();
   }
+  /* يشيل كل اللاعبين ويطلّع رمز جديد: الجوالات القديمة ترجع لشاشة الرمز */
+  function newRoom() {
+    clearRx();
+    const old = [...CONN.values()];
+    old.forEach(c => send(c, { t: 'gone' }));
+    CONN.clear();
+    const cfg = S.cfg;
+    S = fresh(); S.cfg = cfg;
+    stage.classList.remove('paused');
+    netOk = false; save(); render();
+    setTimeout(() => {
+      old.forEach(c => { c._pid = null; try { c.close(); } catch (e) { } });
+      tries = 0; openPeer(randRoom());
+    }, 600);
+    toast('رمز جديد. اللي يبي يلعب يدخل من جديد');
+  }
   function hostCmd(cmd, c) {
     if (cmd === 'start' || cmd === 'again') { const e = startGame(); if (e) send(c, { t: 'err', m: e }); }
     else if (cmd === 'next') next();
@@ -1031,7 +1063,7 @@
       <div class="join"><div class="qr">${ready ? SH.qrSvg(joinUrl()) : ''}</div>
         <div class="t"><b>امسح وادخل</b><span>بكاميرا الجوال</span><div class="code"><small>أو ادخل الموقع واكتب الرمز</small>${ready ? S.room : '····'}</div></div>
         <div class="url"><bdi>${esc(shortUrl())}</bdi></div></div>
-      <div class="who"><div class="h"><h3>اللاعبين</h3><span class="cnt" id="pcnt">${plist().length}</span></div><div class="plist" id="plist">${playersH()}</div></div>
+      <div class="who"><div class="h"><h3>اللاعبين</h3><span class="cnt" id="pcnt">${plist().length}</span></div><div class="plist" id="plist">${playersH()}</div><button class="btn-new" data-act="reset" data-t="شيل الكل ورمز جديد">شيل الكل ورمز جديد</button></div>
     </div></div>`;
   }
   function playersH() {
@@ -1114,6 +1146,13 @@
     } else if (a === 'start' || a === 'again') startGame();
     else if (a === 'lobby') endGame();
     else if (a === 'kick') kick(b.dataset.id);
+    else if (a === 'reset') {
+      if (S.phase !== 'lobby') return;
+      if (!plist().length) return newRoom();
+      if (b.dataset.sure) return newRoom();
+      b.dataset.sure = '1'; b.classList.add('sure'); b.textContent = 'متأكد؟ اضغط مرة ثانية';
+      setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.classList.remove('sure'); b.textContent = b.dataset.t; } }, 3500);
+    }
   });
 
   /* ───── نوافذ ───── */

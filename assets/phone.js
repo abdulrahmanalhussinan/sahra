@@ -16,7 +16,7 @@
   let pid = SH.LS.get('sh_pid', null);
   if (!pid || typeof pid !== 'string') { pid = SH.uid(12); SH.LS.set('sh_pid', pid); }
 
-  let peer = null, conn = null, V = null, off = 0, lastPong = 0, gotView = false, missT = 0;
+  let peer = null, conn = null, V = null, off = 0, lastPong = 0, gotView = false, missT = 0, miss = 0;
   let cur = { k: null, upd: null, off: null };
   const rnd = n => Math.floor(Math.random() * n);
   const col = ci => SH.AVC[(ci || 0) % SH.AVC.length];
@@ -51,6 +51,8 @@
     P.on('error', e => {
       if (peer !== P) return;
       if (e.type === 'peer-unavailable') {
+        /* كان داخل وبعدين الغرفة اختفت (الشاشة انقفلت أو انفتحت من جديد برمز ثاني) */
+        if (gotView && ++miss >= 6) return leave('اللعبة انقفلت أو تغيّر الرمز. اكتب الرمز الجديد اللي على الشاشة');
         if (!gotView) { clearTimeout(missT); missT = setTimeout(() => { if (!gotView) showCode(`ما لقيت الغرفة ${room}. تأكد من الرمز، أو إن شاشة اللعبة مفتوحة.`); }, 400); }
         retry(3000);
       } else retry(2500);
@@ -82,6 +84,7 @@
     if (!m || typeof m !== 'object') return;
     lastPong = Date.now();
     if (m.t === 'pong') return;
+    if (m.t === 'gone') return leave('بدأت لعبة جديدة برمز جديد. اكتب الرمز اللي على الشاشة');
     if (m.t === 'err') {
       toast(m.m || 'صار خطأ');
       $$('button[data-t]').forEach(b => { b.disabled = false; b.textContent = b.dataset.t; });
@@ -90,7 +93,7 @@
     }
     if (m.t === 'view' && m.v) {
       off = Date.now() - (+m.now || Date.now());
-      gotView = true; NET.hidden = true;
+      gotView = true; NET.hidden = true; miss = 0;
       show(m.v);
     }
   }
@@ -439,6 +442,15 @@
       $('#go').onclick = go;
       $('#cd').onkeydown = e => { if (e.key === 'Enter') go(); };
     });
+  }
+  function leave(msg) {
+    clearTimeout(rT); clearTimeout(missT);
+    room = ''; gotView = false; miss = 0; V = null;
+    if (conn) { const o = conn; conn = null; try { o.close(); } catch (e) { } }
+    NET.hidden = true; PZ.hidden = true;
+    try { history.replaceState(null, '', location.pathname); } catch (e) { }
+    vib(60);
+    showCode(msg);
   }
   function connecting() {
     HD.innerHTML = WORD;

@@ -95,6 +95,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pp.off{opacity:.4}
 .who .empty{flex:1;display:flex;flex-direction:column;justify-content:center;color:var(--muted);font-size:27px;line-height:1.6;font-weight:600}
 .who .empty b{font-size:34px;color:var(--sub)}
+.btn-new{margin-top:auto;align-self:flex-start;border:2px solid var(--line);background:transparent;border-radius:999px;font-weight:700;font-size:22px;line-height:1.5;padding:4px 22px 6px;color:var(--muted)}
+.btn-new:hover{border-color:#fff;color:#fff}
+.btn-new.sure{background:#FF5C47;border-color:#FF5C47;color:#fff}
 
 /* ───── intro: full colour ───── */
 .intro{position:absolute;inset:-26px -60px -84px;background:var(--c);color:var(--ink);display:flex;flex-direction:column;justify-content:center;padding:0 120px;overflow:hidden;z-index:3}
